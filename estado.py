@@ -21,6 +21,7 @@ def calcular_estado_inicial():
         "Reputacion del mercado":            "Nivel 3",
         "Multas e indemnizaciones":          0,
         "Maquinas (total/activas/dañadas)":  "5/5/0",
+        "Precio Venta":                      precio_venta,
 
         # Banderas de prohibicion y seguro
         "Prohibir Produccion":               False,
@@ -43,7 +44,6 @@ def calcular_estado_inicial():
 def calcular_estado_final(estado):
     """
     Aplica las formulas de calculo al final de cada turno (mes) en el siguiente orden:
-
     1) Venta automatica
        - El precio de venta se debe cargar de la función calcular_estado_inicial()
        - Vender hasta ‘Pedidos por atender’, descontar de ‘Inventario’
@@ -103,9 +103,14 @@ def calcular_estado_final(estado):
        - Puedes apoyarte de las variables "InventarioMesAnterior" e "Inventario"
     """
     # 1) Venta automatica
-    estado["Inventario"]            = estado["Inventario"]
-    estado["Unidades vendidas"]     = estado["Unidades vendidas"]
-    estado["Caja disponible"]       = estado["Caja disponible"]
+    precioDeVenta = estado["Precio Venta"]
+    while estado["Inventario"] > 0 and estado["Pedidos por atender"] > 0:
+       estado["Inventario"] = estado["Inventario"] - 1
+       estado["Pedidos por atender"] = estado["Pedidos por atender"] - 1
+       estado["Caja disponible"] = estado["Caja disponible"] + precioDeVenta
+       estado["Unidades vendidas"] = estado["Unidades vendidas"] + 1
+    if (estado["Pedidos por atender"]) > 0:
+       estado["Reputacion del mercado"] = "Nivel " + estado["Reputacion del mercado"][len(estado["Reputacion del mercado"]) - 1]
 
     # 2) Actualizacion de pedidos por atender
     estado["Pedidos por atender"]   = estado["Pedidos por atender"]
